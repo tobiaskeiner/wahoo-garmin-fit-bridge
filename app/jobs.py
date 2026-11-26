@@ -169,6 +169,12 @@ class BridgeService:
                 fit_path.unlink(missing_ok=True)
                 remove_source_sidecar(fit_path)
                 return False
+        # Fast path: skip the expensive hash/FIT parse for files already recorded at this path.
+        try:
+            if self.db.find_by_known_path(str(fit_path), fit_path.stat().st_size) is not None:
+                return False
+        except OSError:
+            pass
         metadata = compute_fit_metadata(fit_path)
         existing_hash = self.db.find_by_sha256(metadata.sha256)
         if existing_hash is not None:

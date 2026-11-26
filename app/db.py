@@ -258,6 +258,14 @@ class Database:
             row = conn.execute("SELECT * FROM activities WHERE id = ?", (activity_id,)).fetchone()
         return dict(row) if row else None
 
+    def find_by_known_path(self, path: str, file_size: int) -> dict[str, Any] | None:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM activities WHERE (source_path = ? OR current_path = ?) AND file_size = ? LIMIT 1",
+                (path, path, file_size),
+            ).fetchone()
+        return dict(row) if row else None
+
     def find_by_sha256(self, sha256: str) -> dict[str, Any] | None:
         with self.connect() as conn:
             row = conn.execute("SELECT * FROM activities WHERE sha256 = ?", (sha256,)).fetchone()
